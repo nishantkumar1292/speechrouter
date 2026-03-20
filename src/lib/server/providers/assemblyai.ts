@@ -13,14 +13,16 @@ const provider: STTProvider = {
 	isConfigured: () => !!env.ASSEMBLYAI_API_KEY,
 
 	async transcribe({ audio, mimeType }) {
-		// Upload the audio file
+		const apiKey = env.ASSEMBLYAI_API_KEY;
+		if (!apiKey) throw new Error('ASSEMBLYAI_API_KEY is not set');
+
 		const uploadRes = await fetch('https://api.assemblyai.com/v2/upload', {
 			method: 'POST',
 			headers: {
-				authorization: env.ASSEMBLYAI_API_KEY,
+				authorization: apiKey,
 				'content-type': mimeType
 			},
-			body: audio
+			body: new Uint8Array(audio)
 		});
 
 		if (!uploadRes.ok) {
@@ -33,7 +35,7 @@ const provider: STTProvider = {
 		const transcriptRes = await fetch('https://api.assemblyai.com/v2/transcript', {
 			method: 'POST',
 			headers: {
-				authorization: env.ASSEMBLYAI_API_KEY,
+				authorization: apiKey,
 				'content-type': 'application/json'
 			},
 			body: JSON.stringify({ audio_url: upload_url })
@@ -49,7 +51,7 @@ const provider: STTProvider = {
 		const pollUrl = `https://api.assemblyai.com/v2/transcript/${id}`;
 		while (true) {
 			const pollRes = await fetch(pollUrl, {
-				headers: { authorization: env.ASSEMBLYAI_API_KEY }
+				headers: { authorization: apiKey }
 			});
 			const data = await pollRes.json();
 

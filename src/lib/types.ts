@@ -22,3 +22,19 @@ export interface TranscriptionResult {
 export interface TranscribeResponse {
 	results: TranscriptionResult[];
 }
+
+/** Result of a single TTS synthesis attempt */
+export interface SynthesisResult {
+	providerId: string;
+	providerName: string;
+	status: 'success' | 'error';
+	audioBase64?: string;
+	mimeType?: string;
+	latencyMs: number;
+	error?: string;
+}
+
+/** Response from POST /api/synthesize */
+export interface SynthesizeResponse {
+	results: SynthesisResult[];
+}
